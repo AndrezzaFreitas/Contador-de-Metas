@@ -1,27 +1,26 @@
 {
   "expo": {
-    "name": "MeuPrimeiroApp",
-    "slug": "MeuPrimeiroApp",
+    "name": "Meu Contador de Metas",
+    "slug": "meu-contador-de-metas",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      "package": "br.com.curso.meucontador",
+      "versionCode": 1
+    },
+    "ios": {
+      "bundleIdentifier": "br.com.curso.meucontador",
+      "buildNumber": "1"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro"
     },
-    "plugins": [
-      "expo-sqlite"
-    ]
+    "plugins": ["expo-sqlite"],
+    "extra": {
+      "eas": {
+        "projectId": "2021658f-fd83-4850-97c5-fbea4c0def0f"
+      }
+    }
   }
 }

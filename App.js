@@ -14,6 +14,8 @@ import ResumoScreen from "./screens/ResumoScreen";
 import HistoricoScreen from "./screens/HistoricoScreen";
 import EditarRegistroScreen from "./screens/EditarRegistroScreen";
 import { AppProvider } from "./contexts/AppContext";
+import ApiScreen from "./screens/ApiScreen";
+import TarefaScreen from "./screens/TarefaScreen";
 // CONFIGURAÇÃO DO SQLITE PARA WEB
 // Executa antes de abrir o banco no navegador.
 if (process.env.EXPO_OS === "web") {
@@ -58,6 +60,16 @@ export default function App() {
               }}
             />
 
+            {/* CONSULTA DE API */}
+
+            <Stack.Screen
+              name="API"
+              component={ApiScreen}
+              options={{
+                title: "Consulta de Usuários",
+              }}
+            />
+
             {/* TELA DE RESUMO */}
 
             <Stack.Screen
@@ -85,6 +97,15 @@ export default function App() {
               component={EditarRegistroScreen}
               options={{
                 title: "Editar Registro",
+              }}
+            />
+            {/* TELA DE TAREFAS */}
+
+            <Stack.Screen
+              name="Tarefas"
+              component={TarefaScreen}
+              options={{
+                title: "Gerenciador de Tarefas",
               }}
             />
           </Stack.Navigator>

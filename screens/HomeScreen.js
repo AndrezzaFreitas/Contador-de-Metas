@@ -197,6 +197,36 @@ export default function HomeScreen({ navigation }) {
             </Pressable>
           </View>
 
+          <Pressable
+            style={[
+              styles.botao,
+              {
+                backgroundColor: colors.primary,
+                marginTop: 10,
+              },
+            ]}
+            onPress={() => navigation.navigate("API")}
+          >
+            <Text style={styles.textoBotao}>Consultar API</Text>
+          </Pressable>
+          <View style={{ height: 10 }} />
+
+          {/* BOTÃO GERENCIADOR DE TAREFAS */}
+
+          <Pressable
+            style={[
+              styles.botao,
+              {
+                backgroundColor: "#0F766E",
+                marginTop: 10,
+                marginBottom: 10,
+              },
+            ]}
+            onPress={() => navigation.navigate("Tarefas")}
+          >
+            <Text style={styles.textoBotao}>Gerenciador de Tarefas</Text>
+          </Pressable>
+
           {/* ZERAR E MUDAR TEMA */}
 
           <View style={styles.linhaBotoes}>
@@ -235,7 +265,7 @@ export default function HomeScreen({ navigation }) {
           >
             <Text style={styles.textoBotao}>Ver resumo da meta</Text>
           </Pressable>
-          <br></br>
+          <View style={{ height: 10 }} />
 
           {/* BOTÃO SALVAR RESULTADO */}
 
