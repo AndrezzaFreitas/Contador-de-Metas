@@ -36,6 +36,34 @@ export default function TarefasScreen() {
 
   const [erro, setErro] = useState("");
 
+  const [filtroSelecionado, setFiltroSelecionado] = useState("todas");
+
+  const [tarefaEmExclusao, setTarefaEmExclusao] = useState(null);
+
+  const [excluindo, setExcluindo] = useState(false);
+
+  const [mensagemExclusao, setMensagemExclusao] = useState(null);
+
+  const totalConcluidas = tarefas.filter((tarefa) => tarefa.completed).length;
+  const totalPendentes = tarefas.filter((tarefa) => !tarefa.completed).length;
+  const tarefasFiltradas = tarefas.filter((tarefa) => {
+    if (filtroSelecionado === "concluidas") {
+      return tarefa.completed;
+    }
+
+    if (filtroSelecionado === "pendentes") {
+      return !tarefa.completed;
+    }
+
+    return true;
+  });
+
+  const mensagemListaVazia = {
+    todas: "Nenhuma tarefa cadastrada.",
+    concluidas: "Nenhuma tarefa concluída.",
+    pendentes: "Nenhuma tarefa pendente.",
+  }[filtroSelecionado];
+
   // =================================
   // CONSULTAR TAREFAS
   // =================================
@@ -167,30 +195,33 @@ export default function TarefasScreen() {
   // =================================
 
   function confirmarExclusao(item) {
-    Alert.alert("Excluir tarefa", "Deseja realmente excluir esta tarefa?", [
-      {
-        text: "Cancelar",
-        style: "cancel",
-      },
-      {
-        text: "Excluir",
-        style: "destructive",
-        onPress: () => removerTarefa(item),
-      },
-    ]);
+    setTarefaEmExclusao(item.id);
+    setMensagemExclusao(null);
   }
 
   async function removerTarefa(item) {
     try {
+      setExcluindo(true);
+      setMensagemExclusao(null);
+
       await excluirTarefa(item.id);
 
       setTarefas((lista) => lista.filter((tarefa) => tarefa.id !== item.id));
 
-      Alert.alert("Sucesso", "Tarefa excluída!");
+      setTarefaEmExclusao(null);
+      setMensagemExclusao({
+        texto: "Tarefa excluída com sucesso.",
+        erro: false,
+      });
     } catch (error) {
       console.error(error);
 
-      Alert.alert("Erro", "Não foi possível excluir.");
+      setMensagemExclusao({
+        texto: "Não foi possível excluir a tarefa. Tente novamente.",
+        erro: true,
+      });
+    } finally {
+      setExcluindo(false);
     }
   }
 
@@ -295,16 +326,69 @@ export default function TarefasScreen() {
           )}
 
           <Pressable
+            disabled={excluindo}
             onPress={() => confirmarExclusao(item)}
             style={{
               backgroundColor: "#DC2626",
               padding: 9,
               borderRadius: 7,
+              opacity: excluindo ? 0.5 : 1,
             }}
           >
             <Text style={{ color: "#FFFFFF" }}>Excluir</Text>
           </Pressable>
         </View>
+
+        {tarefaEmExclusao === item.id && (
+          <View
+            style={{
+              marginTop: 12,
+              padding: 12,
+              backgroundColor: "#FEF2F2",
+              borderRadius: 8,
+            }}
+          >
+            <Text style={{ color: "#991B1B", marginBottom: 10 }}>
+              Deseja realmente excluir "{item.title}"?
+            </Text>
+
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Pressable
+                disabled={excluindo}
+                onPress={() => setTarefaEmExclusao(null)}
+                style={{
+                  flex: 1,
+                  padding: 10,
+                  borderRadius: 7,
+                  alignItems: "center",
+                  backgroundColor: "#E2E8F0",
+                  opacity: excluindo ? 0.5 : 1,
+                }}
+              >
+                <Text style={{ color: "#334155", fontWeight: "bold" }}>
+                  Cancelar
+                </Text>
+              </Pressable>
+
+              <Pressable
+                disabled={excluindo}
+                onPress={() => removerTarefa(item)}
+                style={{
+                  flex: 1,
+                  padding: 10,
+                  borderRadius: 7,
+                  alignItems: "center",
+                  backgroundColor: "#DC2626",
+                  opacity: excluindo ? 0.5 : 1,
+                }}
+              >
+                <Text style={{ color: "#FFFFFF", fontWeight: "bold" }}>
+                  {excluindo ? "Excluindo..." : "Confirmar exclusão"}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
       </View>
     );
   }
@@ -331,6 +415,79 @@ export default function TarefasScreen() {
       >
         Gerenciador de Tarefas
       </Text>
+
+      {mensagemExclusao && (
+        <Text
+          accessibilityRole="alert"
+          style={{
+            color: mensagemExclusao.erro ? "#B91C1C" : "#15803D",
+            fontWeight: "600",
+            marginBottom: 12,
+          }}
+        >
+          {mensagemExclusao.texto}
+        </Text>
+      )}
+
+      <View
+        style={{
+          flexDirection: "row",
+          gap: 8,
+          marginBottom: 16,
+        }}
+      >
+        {[
+          {
+            rotulo: "Total de tarefas",
+            valor: tarefas.length,
+            cor: "#2563EB",
+          },
+          {
+            rotulo: "Tarefas concluídas",
+            valor: totalConcluidas,
+            cor: "#16A34A",
+          },
+          {
+            rotulo: "Tarefas pendentes",
+            valor: totalPendentes,
+            cor: "#D97706",
+          },
+        ].map((indicador) => (
+          <View
+            key={indicador.rotulo}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              backgroundColor: "#FFFFFF",
+              borderRadius: 10,
+              paddingVertical: 12,
+              paddingHorizontal: 6,
+              alignItems: "center",
+              borderTopWidth: 3,
+              borderTopColor: indicador.cor,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: "bold",
+                color: indicador.cor,
+              }}
+            >
+              {indicador.valor}
+            </Text>
+            <Text
+              style={{
+                color: "#475569",
+                fontSize: 12,
+                textAlign: "center",
+              }}
+            >
+              {indicador.rotulo}
+            </Text>
+          </View>
+        ))}
+      </View>
 
       <TextInput
         value={titulo}
@@ -367,6 +524,53 @@ export default function TarefasScreen() {
         </Text>
       </Pressable>
 
+      <View
+        style={{
+          flexDirection: "row",
+          gap: 8,
+          marginBottom: 16,
+        }}
+      >
+        {[
+          { id: "todas", rotulo: "TODAS" },
+          { id: "concluidas", rotulo: "CONCLUÍDAS" },
+          { id: "pendentes", rotulo: "PENDENTES" },
+        ].map((filtro) => {
+          const selecionado = filtroSelecionado === filtro.id;
+
+          return (
+            <Pressable
+              key={filtro.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: selecionado }}
+              onPress={() => setFiltroSelecionado(filtro.id)}
+              style={{
+                flex: 1,
+                minHeight: 42,
+                paddingHorizontal: 4,
+                borderRadius: 9,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: selecionado ? "#1D4ED8" : "#FFFFFF",
+                borderWidth: 1,
+                borderColor: selecionado ? "#1D4ED8" : "#CBD5E1",
+              }}
+            >
+              <Text
+                style={{
+                  color: selecionado ? "#FFFFFF" : "#334155",
+                  fontSize: 11,
+                  fontWeight: "bold",
+                  textAlign: "center",
+                }}
+              >
+                {filtro.rotulo}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
       <Text
         style={{
           fontSize: 18,
@@ -374,7 +578,7 @@ export default function TarefasScreen() {
           marginBottom: 12,
         }}
       >
-        Minhas tarefas ({tarefas.length})
+        Minhas tarefas ({tarefasFiltradas.length})
       </Text>
 
       {carregando ? (
@@ -383,7 +587,7 @@ export default function TarefasScreen() {
         <Text style={{ color: "red" }}>{erro}</Text>
       ) : (
         <FlatList
-          data={tarefas}
+          data={tarefasFiltradas}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderizarTarefa}
           refreshControl={
@@ -395,7 +599,11 @@ export default function TarefasScreen() {
               }}
             />
           }
-          ListEmptyComponent={<Text>Não existem tarefas cadastradas.</Text>}
+          ListEmptyComponent={
+            <Text style={{ color: "#64748B", textAlign: "center", marginTop: 16 }}>
+              {mensagemListaVazia}
+            </Text>
+          }
         />
       )}
     </View>

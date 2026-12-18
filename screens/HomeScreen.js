@@ -217,7 +217,7 @@ export default function HomeScreen({ navigation }) {
             style={[
               styles.botao,
               {
-                backgroundColor: "#0F766E",
+                backgroundColor: "#e41daf",
                 marginTop: 10,
                 marginBottom: 10,
               },
